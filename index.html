@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mersin Haberleri</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-cream: #FFF3E0;
+            --border-orange: #FE9800;
+            --dark-orange: #F57C00;
+            --text-dark: #1e293b;
+            --text-gray: #64748b;
+            --card-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-cream);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        /* Sabit Üst Alan (Sticky Header) */
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            background-color: var(--bg-cream); /* Arka plan rengiyle aynı olsun */
+            z-index: 100;
+            padding: 20px 20px 10px 20px;
+            box-shadow: 0 4px 20px -10px rgba(0,0,0,0.1); /* Hafif gölge */
+            border-bottom: 1px solid rgba(254, 152, 0, 0.2);
+        }
+
+        .main-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Başlık Alanı */
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .site-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+        }
+        .site-title span { color: var(--border-orange); }
+
+        /* Arama Kutusu */
+        .search-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border-radius: 12px;
+            border: 2px solid rgba(254, 152, 0, 0.3);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s;
+            background: white;
+        }
+        .search-input:focus {
+            border-color: var(--border-orange);
+            box-shadow: 0 0 0 4px rgba(254, 152, 0, 0.1);
+        }
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-gray);
+        }
+
+        /* Kategori Filtreleri (Kaydırılabilir) */
+        .category-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            scrollbar-width: none; /* Firefox */
+        }
+        .category-scroll::-webkit-scrollbar { display: none; /* Chrome */ }
+
+        .cat-btn {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .cat-btn.active {
+            background-color: var(--border-orange);
+            color: white;
+            border-color: var(--border-orange);
+        }
+        
+        /* Haber Alanı */
+        .news-feed {
+            padding: 20px;
+        }
+
+        .news-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(254, 152, 0, 0.2);
+            border-left: 5px solid var(--border-orange);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            transition: transform 0.2s;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .news-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(254, 152, 0, 0.1); }
+
+        .news-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; line-height: 1.4; color: #0f172a; }
+        .news-summary { font-size: 0.95rem; color: var(--text-gray); line-height: 1.6; margin-bottom: 15px; }
+
+        .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 15px; }
+        
+        .meta-info { display: flex; align-items: center; gap: 10px; }
+        .tag { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #fff7ed; color: var(--dark-orange); }
+        .date { font-size: 0.8rem; color: #94a3b8; }
+
+        .read-btn { color: var(--text-dark); background: #f1f5f9; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: 0.2s; text-decoration: none; }
+        .read-btn:hover { background: var(--border-orange); color: white; }
+
+        /* Boş Durum */
+        .empty-state { text-align: center; padding: 40px; color: var(--text-gray); display: none; }
+
+        /* Mobil Ayarları */
+        @media (max-width: 480px) {
+            .news-card { padding: 15px; }
+            .news-title { font-size: 1.05rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    
+    <div class="sticky-header">
+        <div class="header-top">
+            <div class="site-title">Mersin<span>Haber</span></div>
+            <button onclick="refreshPage()" style="background:none; border:none; color:var(--text-dark); cursor:pointer;">
+                <i class="fas fa-sync-alt fa-lg"></i>
+            </button>
+        </div>
+
+        <div class="search-container">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="Haberlerde ara... (Örn: Liman, Tarsus)">
+        </div>
+
+        <div class="category-scroll">
+            <button class="cat-btn active" onclick="filterNews('Tümü', this)">Tümü</button>
+            <button class="cat-btn" onclick="filterNews('Gündem', this)">Gündem</button>
+            <button class="cat-btn" onclick="filterNews('Ekonomi', this)">Ekonomi</button>
+            <button class="cat-btn" onclick="filterNews('Spor', this)">Spor</button>
+            <button class="cat-btn" onclick="filterNews('Yaşam', this)">Yaşam</button>
+        </div>
+    </div>
+
+    <div id="newsFeed" class="news-feed">
+        </div>
+    
+    <div id="emptyState" class="empty-state">
+        <i class="far fa-newspaper fa-3x mb-3"></i>
+        <p>Aradığınız kriterde haber bulunamadı.</p>
+    </div>
+
+</div>
+
+<script>
+    // --- HABER VERİLERİ (Burası senin veritabanın gibi çalışır) ---
+    // Yeni haber eklemek için buraya bir { ... } bloğu daha eklemen yeterli.
+    const newsData = [
+        {
+            title: "Mersin Limanı'nda Kapasite Artışı Projesi Başladı",
+            summary: "MIP tarafından yürütülen genişleme projesinin temeli atıldı. Proje tamamlandığında liman kapasitesinin %20 artması ve 500 kişiye ek istihdam sağlanması hedefleniyor.",
+            category: "Ekonomi",
+            date: "12.12.2025"
+        },
+        {
+            title: "Tarsus İdman Yurdu'ndan Kritik Galibiyet",
+            summary: "TFF 2. Lig temsilcimiz Tarsus İdman Yurdu, sahasında ağırladığı rakibini son dakika golüyle 2-1 mağlup ederek play-off iddiasını sürdürdü.",
+            category: "Spor",
+            date: "12.12.2025"
+        },
+        {
+            title: "Mersin Metrosu İnşaatında %45 Seviyesine Gelindi",
+            summary: "Şehir trafiğini rahatlatacak olan Mersin Metrosu projesinde tünel açma çalışmaları hızla devam ediyor. Başkan Vahap Seçer çalışmaları yerinde inceledi.",
+            category: "Gündem",
+            date: "11.12.2025"
+        },
+        {
+            title: "Silifke Çileği İhracat Rekoru Kırdı",
+            summary: "Dünyaca ünlü Silifke çileği bu yıl ihracatta tarihi bir seviyeye ulaştı. Rusya ve Avrupa pazarından yoğun talep var.",
+            category: "Ekonomi",
+            date: "11.12.2025"
+        },
+        {
+            title: "Erdemli Sahillerinde Caretta Caretta Nöbeti",
+            summary: "Yumurtlama dönemi başlayan Caretta Caretta deniz kaplumbağaları için gönüllüler sahillerde 24 saat nöbet tutmaya başladı.",
+            category: "Yaşam",
+            date: "10.12.2025"
+        },
+        {
+            title: "Toroslar'da Kar Festivali Hazırlığı",
+            summary: "Bu hafta sonu düzenlenecek olan geleneksel Kar Festivali için hazırlıklar tamamlandı. Vatandaşları sucuk ekmek ve konserler bekliyor.",
+            category: "Yaşam",
+            date: "09.12.2025"
+        }
+    ];
+
+    // --- FONKSİYONLAR ---
+
+    const feed = document.getElementById('newsFeed');
+    const emptyState = document.getElementById('emptyState');
+    let currentCategory = 'Tümü';
+
+    // Sayfa Yüklendiğinde Haberleri Getir
+    window.onload = () => renderNews(newsData);
+
+    // Haberleri Ekrana Basma Fonksiyonu
+    function renderNews(data) {
+        feed.innerHTML = "";
+        
+        if (data.length === 0) {
+            emptyState.style.display = 'block';
+            return;
+        } else {
+            emptyState.style.display = 'none';
+        }
+
+        data.forEach(news => {
+            const html = `
+                <div class="news-card">
+                    <div class="news-title">${news.title}</div>
+                    <div class="news-summary">${news.summary}</div>
+                    <div class="card-footer">
+                        <div class="meta-info">
+                            <span class="tag">${news.category}</span>
+                            <span class="date"><i class="far fa-clock me-1"></i>${news.date}</span>
+                        </div>
+                        <a href="#" class="read-btn"><i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+            `;
+            feed.innerHTML += html;
+        });
+    }
+
+    // Arama Fonksiyonu
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        const term = e.target.value.toLowerCase();
+        
+        // Hem kategoriye hem de arama terimine göre filtrele
+        const filtered = newsData.filter(news => {
+            const matchesSearch = news.title.toLowerCase().includes(term) || news.summary.toLowerCase().includes(term);
+            const matchesCat = currentCategory === 'Tümü' || news.category === currentCategory;
+            return matchesSearch && matchesCat;
+        });
+        
+        renderNews(filtered);
+    });
+
+    // Kategori Filtreleme
+    window.filterNews = function(category, btn) {
+        currentCategory = category;
+        
+        // Buton stillerini güncelle
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        // Arama kutusundaki metni de dikkate al
+        const term = document.getElementById('searchInput').value.toLowerCase();
+        
+        const filtered = newsData.filter(news => {
+            const matchesCat = category === 'Tümü' || news.category === category;
+            const matchesSearch = news.title.toLowerCase().includes(term) || news.summary.toLowerCase().includes(term);
+            return matchesCat && matchesSearch;
+        });
+
+        renderNews(filtered);
+    }
+
+    // Yenileme (Animasyonlu)
+    window.refreshPage = function() {
+        feed.style.opacity = '0.5';
+        setTimeout(() => {
+            document.getElementById('searchInput').value = '';
+            filterNews('Tümü', document.querySelector('.cat-btn')); // İlk butonu seç
+            feed.style.opacity = '1';
+        }, 500);
+    }
+
+</script>
+
+</body>
+</html>
